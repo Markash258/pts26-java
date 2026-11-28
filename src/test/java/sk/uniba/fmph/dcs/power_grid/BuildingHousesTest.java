@@ -1,6 +1,6 @@
 package sk.uniba.fmph.dcs.power_grid;
 
-import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -8,20 +8,22 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class BuildingHousesTest {
 
+    private static final List<PlayerColor> PLAYER_ORDER = List.of(PlayerColor.RED, PlayerColor.BLUE);
+
     private final TestBoard red = new TestBoard();
     private final TestBoard blue = new TestBoard();
     private final TestTowns towns = new TestTowns();
-    private final List<Integer> marketUpdates = new ArrayList<>();
     private final BuildingHouses phase = new BuildingHouses(
-            Map.of(PlayerColor.RED, red, PlayerColor.BLUE, blue), towns, marketUpdates::add, 2);
+            Map.of(PlayerColor.RED, red, PlayerColor.BLUE, blue), towns, 3);
 
     @Test
-    public void chargesTheBuyerAndUpdatesTheMarketInReversePlayerOrder() {
-        phase.startPhase(List.of(PlayerColor.RED, PlayerColor.BLUE));
+    public void chargesTheBuyerInReversePlayerOrder() {
+        phase.startPhase(PLAYER_ORDER);
 
         assertTrue(phase.buyHouses(PlayerColor.RED, List.of("A")).isFailure());
         assertEquals(0, towns.requests);
@@ -30,28 +32,26 @@ public class BuildingHousesTest {
         assertEquals(50, towns.lastBudget);
         assertEquals(30, blue.outstandingMoney());
         assertEquals(50, red.outstandingMoney());
-        assertEquals(List.of(1), marketUpdates);
         assertEquals("RED", new JSONObject(phase.getState()).getString("currentPlayer"));
     }
 
     @Test
     public void rejectedPurchaseKeepsTheBalanceAndLetsThePlayerRetry() {
-        phase.startPhase(List.of(PlayerColor.BLUE));
+        phase.startPhase(PLAYER_ORDER);
         RequestError rejection = new RequestError("This city has no available space.");
         towns.purchase = Result.failure(rejection);
 
         assertEquals(rejection, phase.buyHouses(PlayerColor.BLUE, List.of("A")).getError());
         assertEquals(50, blue.outstandingMoney());
-        assertTrue(marketUpdates.isEmpty());
 
         towns.purchase = Result.success(10);
-        assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.BLUE, List.of("B")).getValue());
+        assertEquals(PhaseStatus.PHASE_CONTINUES, phase.buyHouses(PlayerColor.BLUE, List.of("B")).getValue());
         assertEquals(40, blue.outstandingMoney());
     }
 
     @Test
-    public void emptyRequestsPassWithoutChargingOrUpdatingTheMarket() {
-        phase.startPhase(List.of(PlayerColor.RED, PlayerColor.BLUE));
+    public void emptyRequestsPassWithoutBuyingOrCharging() {
+        phase.startPhase(PLAYER_ORDER);
 
         assertEquals(PhaseStatus.PHASE_CONTINUES, phase.buyHouses(PlayerColor.BLUE, List.of()).getValue());
         assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.RED, List.of()).getValue());
@@ -60,23 +60,48 @@ public class BuildingHousesTest {
         assertEquals(0, towns.requests);
         assertEquals(50, blue.outstandingMoney());
         assertEquals(50, red.outstandingMoney());
-        assertTrue(marketUpdates.isEmpty());
         assertTrue(new JSONObject(phase.getState()).isNull("currentPlayer"));
     }
 
     @Test
-    public void reachingTheHouseThresholdEndsTheGameAfterTheLastTurn() {
-        phase.startPhase(List.of(PlayerColor.RED, PlayerColor.BLUE));
+    public void countsHousesAcrossRoundsAndEndsTheGameAfterTheLastPlayersPurchase() {
+        phase.startPhase(PLAYER_ORDER);
 
         assertEquals(PhaseStatus.PHASE_CONTINUES,
                 phase.buyHouses(PlayerColor.BLUE, List.of("A", "B")).getValue());
-        assertEquals(PhaseStatus.GAME_ENDS, phase.buyHouses(PlayerColor.RED, List.of()).getValue());
-        assertEquals(List.of(2), marketUpdates);
+        assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.RED, List.of("C")).getValue());
+
+        phase.startPhase(PLAYER_ORDER);
+
+        assertEquals(PhaseStatus.PHASE_CONTINUES, phase.buyHouses(PlayerColor.BLUE, List.of("D")).getValue());
+        assertEquals(PhaseStatus.GAME_ENDS, phase.buyHouses(PlayerColor.RED, List.of("E")).getValue());
+        assertEquals(10, red.outstandingMoney());
+    }
+
+    @Test
+    public void rejectsOrdersThatOmitOrRepeatAPlayerOrIncludeAnUnknownPlayer() {
+        assertThrows(IllegalArgumentException.class, () -> phase.startPhase(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> phase.startPhase(List.of(PlayerColor.BLUE)));
+        assertThrows(IllegalArgumentException.class, () -> phase.startPhase(List.of(PlayerColor.BLUE, PlayerColor.BLUE)));
+        assertThrows(IllegalArgumentException.class, () -> phase.startPhase(List.of(PlayerColor.BLUE, PlayerColor.GREEN)));
+
+        phase.startPhase(PLAYER_ORDER);
+        assertEquals(PhaseStatus.PHASE_CONTINUES, phase.buyHouses(PlayerColor.BLUE, List.of()).getValue());
+        assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.RED, List.of()).getValue());
+    }
+
+    @Test
+    public void rejectsRestartingAnActivePhaseAndKeepsTheCurrentTurn() {
+        phase.startPhase(PLAYER_ORDER);
+        assertEquals(PhaseStatus.PHASE_CONTINUES, phase.buyHouses(PlayerColor.BLUE, List.of()).getValue());
+
+        assertThrows(IllegalStateException.class, () -> phase.startPhase(PLAYER_ORDER));
+        assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.RED, List.of()).getValue());
     }
 
     private static final class TestTowns implements TownsAccess {
+        private final Map<PlayerColor, Integer> houseCounts = new EnumMap<>(PlayerColor.class);
         private Result<Integer> purchase = Result.success(20);
-        private int largestNetwork;
         private int requests;
         private int lastBudget;
 
@@ -85,14 +110,14 @@ public class BuildingHousesTest {
             requests++;
             lastBudget = maxMoney;
             if (purchase.isSuccess()) {
-                largestNetwork = Math.max(largestNetwork, townNames.size());
+                houseCounts.merge(player, townNames.size(), Integer::sum);
             }
             return purchase;
         }
 
         @Override
         public int getMaxNumberOfHouses() {
-            return largestNetwork;
+            return houseCounts.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         }
     }
 

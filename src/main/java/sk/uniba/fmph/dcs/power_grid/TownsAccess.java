@@ -13,12 +13,12 @@ public interface TownsAccess {
      * @param player the player who will own the houses
      * @param townNames the towns in the player's chosen build order
      * @param maxMoney the player's available Elektro
-     * @return the total cost within the budget on success, or the rejection reason
+     * @return the nonnegative total cost within the budget on success, or the rejection reason
      */
     Result<Integer> buyHouses(PlayerColor player, List<String> townNames, int maxMoney);
 
     /**
-     * Finds the size of the largest player network.
+     * Finds the size of the largest network among the competing players.
      *
      * @return the most houses owned by a single player, or zero before anyone builds
      */

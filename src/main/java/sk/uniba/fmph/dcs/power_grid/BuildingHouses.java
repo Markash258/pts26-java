@@ -13,43 +13,43 @@ public final class BuildingHouses {
 
     private final Map<PlayerColor, PlayerBoardAccess> playerBoards;
     private final TownsAccess towns;
-    private final PowerPlantMarketAccess powerPlantMarket;
     private final int gameEndHouseCount;
     private final Deque<PlayerColor> remainingPlayers = new ArrayDeque<>();
 
     /**
-     * Creates a reusable phase backed by the game's boards, towns, and market.
+     * Creates a reusable phase backed by the game's boards and towns.
      *
      * @param playerBoards the boards used to read balances and collect payments
      * @param towns the shared towns that validate and place houses
-     * @param powerPlantMarket the market that removes plants made obsolete by new houses
      * @param gameEndHouseCount the number of houses in one network that triggers game end
      * @throws IllegalArgumentException if the game-end house count is not positive
      */
     public BuildingHouses(final Map<PlayerColor, ? extends PlayerBoardAccess> playerBoards,
-            final TownsAccess towns, final PowerPlantMarketAccess powerPlantMarket,
-            final int gameEndHouseCount) {
+            final TownsAccess towns, final int gameEndHouseCount) {
         if (gameEndHouseCount <= 0) {
             throw new IllegalArgumentException("The game-end house count must be positive.");
         }
         this.playerBoards = Map.copyOf(playerBoards);
         this.towns = Objects.requireNonNull(towns, "towns");
-        this.powerPlantMarket = Objects.requireNonNull(powerPlantMarket, "powerPlantMarket");
         this.gameEndHouseCount = gameEndHouseCount;
     }
 
     /**
      * Starts the phase with the last player in the round order.
      *
-     * @param playerOrder the round's player order from first to last
-     * @throws IllegalArgumentException if the order has a duplicate or an unknown player
+     * @param playerOrder all participating players from first to last
+     * @throws IllegalArgumentException if the order is empty or omits, adds, or repeats a player
+     * @throws IllegalStateException if the current phase still has turns remaining
      */
     public synchronized void startPhase(final List<PlayerColor> playerOrder) {
         List<PlayerColor> order = List.copyOf(playerOrder);
-        if (!playerBoards.keySet().containsAll(order) || new HashSet<>(order).size() != order.size()) {
-            throw new IllegalArgumentException("The player order must contain distinct, known players.");
+        if (order.isEmpty() || order.size() != playerBoards.size()
+                || !new HashSet<>(order).equals(playerBoards.keySet())) {
+            throw new IllegalArgumentException("The player order must list every player exactly once.");
         }
-        remainingPlayers.clear();
+        if (!remainingPlayers.isEmpty()) {
+            throw new IllegalStateException("The house-building phase is already active.");
+        }
         remainingPlayers.addAll(order.reversed());
     }
 
@@ -83,7 +83,6 @@ public final class BuildingHouses {
         }
 
         board.spendMoney(purchase.getValue());
-        powerPlantMarket.removePowerPlantsUpTo(towns.getMaxNumberOfHouses());
         return finishTurn();
     }
 
