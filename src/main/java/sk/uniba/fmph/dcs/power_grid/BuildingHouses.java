@@ -12,7 +12,7 @@ import org.json.JSONObject;
 public final class BuildingHouses {
 
     private final Map<PlayerColor, PlayerBoardAccess> playerBoards;
-    private final TownsAccess towns;
+    private final InterfaceTowns towns;
     private final int gameEndHouseCount;
     private final Deque<PlayerColor> remainingPlayers = new ArrayDeque<>();
 
@@ -25,7 +25,7 @@ public final class BuildingHouses {
      * @throws IllegalArgumentException if the game-end house count is not positive
      */
     public BuildingHouses(final Map<PlayerColor, ? extends PlayerBoardAccess> playerBoards,
-            final TownsAccess towns, final int gameEndHouseCount) {
+            final InterfaceTowns towns, final int gameEndHouseCount) {
         if (gameEndHouseCount <= 0) {
             throw new IllegalArgumentException("The game-end house count must be positive.");
         }

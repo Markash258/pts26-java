@@ -3,7 +3,7 @@ package sk.uniba.fmph.dcs.power_grid;
 import java.util.List;
 
 /** Town operations used by the shared game classes. */
-public interface TownsAccess {
+public interface InterfaceTowns {
 
     /**
      * Validates and places all requested houses in the supplied build order.

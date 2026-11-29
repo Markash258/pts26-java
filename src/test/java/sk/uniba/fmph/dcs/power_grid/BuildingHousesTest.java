@@ -99,7 +99,7 @@ public class BuildingHousesTest {
         assertEquals(PhaseStatus.PHASE_ENDS, phase.buyHouses(PlayerColor.RED, List.of()).getValue());
     }
 
-    private static final class TestTowns implements TownsAccess {
+    private static final class TestTowns implements InterfaceTowns {
         private final Map<PlayerColor, Integer> houseCounts = new EnumMap<>(PlayerColor.class);
         private Result<Integer> purchase = Result.success(20);
         private int requests;
