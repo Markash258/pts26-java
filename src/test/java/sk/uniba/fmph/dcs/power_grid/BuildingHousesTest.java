@@ -116,8 +116,23 @@ public class BuildingHousesTest {
         }
 
         @Override
+        public int getNumberOfHouses(final PlayerColor player) {
+            return houseCounts.getOrDefault(player, 0);
+        }
+
+        @Override
         public int getMaxNumberOfHouses() {
             return houseCounts.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        }
+
+        @Override
+        public void startStep2() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void startStep3() {
+            throw new UnsupportedOperationException();
         }
     }
 

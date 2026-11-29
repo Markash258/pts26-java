@@ -2,7 +2,7 @@ package sk.uniba.fmph.dcs.power_grid;
 
 import java.util.List;
 
-/** Town operations needed during the house-building phase. */
+/** Town operations used by the shared game classes. */
 public interface TownsAccess {
 
     /**
@@ -18,9 +18,23 @@ public interface TownsAccess {
     Result<Integer> buyHouses(PlayerColor player, List<String> townNames, int maxMoney);
 
     /**
+     * Counts the houses in a player's network.
+     *
+     * @param player the player whose houses are counted
+     * @return the number of houses the player has built
+     */
+    int getNumberOfHouses(PlayerColor player);
+
+    /**
      * Finds the size of the largest network among the competing players.
      *
      * @return the most houses owned by a single player, or zero before anyone builds
      */
     int getMaxNumberOfHouses();
+
+    /** Applies the town occupancy rules for Step 2. */
+    void startStep2();
+
+    /** Applies the town occupancy rules for Step 3. */
+    void startStep3();
 }
