@@ -20,7 +20,7 @@ public final class PlayerMoney {
     }
 
     public boolean hasEnoughMoney(final int amount) {
-        return currentMoney >= amount;
+        return amount >= 0 && currentMoney >= amount;
     }
 
     public void receiveMoney(final int numberOfTowns) {
@@ -36,11 +36,11 @@ public final class PlayerMoney {
     }
 
     public void spendMoney(final int amount) {
-        if (!hasEnoughMoney(amount)) {
-            throw new IllegalStateException("not enough money");
-        }
         if (amount < 0) {
             throw new IllegalArgumentException("amount must not be negative");
+        }
+        if (!hasEnoughMoney(amount)) {
+            throw new IllegalStateException("not enough money");
         }
         currentMoney -= amount;
     }
