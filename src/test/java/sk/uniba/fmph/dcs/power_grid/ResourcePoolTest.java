@@ -2,6 +2,7 @@ package sk.uniba.fmph.dcs.power_grid;
 
 import java.util.List;
 import java.util.Map;
+import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -68,9 +69,14 @@ public class ResourcePoolTest {
                 Map.of(Resource.URANIUM, 4));
 
         assertEquals(pool.getStateString(), pool.toString());
-        assertEquals(
-                "coal: 10\noil: 5\ngarbage: 3\nuranium: 2\n"
-                        + "storageCoal: 0\nstorageOil: 0\nstorageGarbage: 0\nstorageUranium: 4",
-                pool.getStateString());
+        final JSONObject state = new JSONObject(pool.getStateString());
+        assertEquals(10, state.getInt("coal"));
+        assertEquals(5, state.getInt("oil"));
+        assertEquals(3, state.getInt("garbage"));
+        assertEquals(2, state.getInt("uranium"));
+        assertEquals(0, state.getInt("storageCoal"));
+        assertEquals(0, state.getInt("storageOil"));
+        assertEquals(0, state.getInt("storageGarbage"));
+        assertEquals(4, state.getInt("storageUranium"));
     }
 }

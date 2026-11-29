@@ -13,11 +13,11 @@ public final class ResourceMarket {
 
     private int step;
     private final Map<Resource, Integer> resources = new EnumMap<>(Resource.class);
-    private final InterfaceResourcePoolResourceMarket pool;
+    private final ResourcePoolAccess pool;
     private final Map<Resource, List<Integer>> expandedPrices = new EnumMap<>(Resource.class);
     private final Map<Integer, Map<Resource, Integer>> refillingPattern = new HashMap<>();
 
-    public ResourceMarket(final InterfaceResourcePoolResourceMarket pool, final List<Resource> startingResources,
+    public ResourceMarket(final ResourcePoolAccess pool, final List<Resource> startingResources,
             final Map<Integer, Map<Resource, Integer>> refillingPattern) {
         this.step = 1;
         this.pool = pool;

@@ -1,5 +1,7 @@
 package sk.uniba.fmph.dcs.power_grid;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -8,7 +10,7 @@ import java.util.Map;
 /**
  * Tracks supply of resources and extra storage.
  */
-public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
+public final class ResourcePool implements ResourcePoolAccess {
 
     private final Map<Resource, Integer> pool = new EnumMap<>(Resource.class);
     private final Map<Resource, Integer> storageSpace = new EnumMap<>(Resource.class);
@@ -40,11 +42,12 @@ public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
 
     /**
      * Checks whether all requested resources are available in storage space. Storage space
-     * has all or nothing beahviour.
+     * has all or nothing behaviour.
      *
      * @param resources the resources requested from storage space
      * @return true if storage space contains at least the requested counts
      */
+    @Override
     public boolean canTakeResourcesFromStorageSpace(final List<Resource> resources) {
         Map<Resource, Integer> requested = new EnumMap<>(Resource.class);
         for (Resource resource : resources) {
@@ -58,7 +61,7 @@ public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
         return true;
     }
 
-
+    @Override
     public void getFromStorageSpace(final List<Resource> resources) {
         assert canTakeResourcesFromStorageSpace(resources);
         for (Resource resource : resources) {
@@ -68,11 +71,12 @@ public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
 
     /**
      * Takes as many of the requested resources as are currently available in the pool.
-     * Pool has best-effort behaviour.
+     * Pool has best-effort behavior.
      *
      * @param resources the requested resources
      * @return the list of resources actually taken from the pool
      */
+    @Override
     public List<Resource> takeResources(final List<Resource> resources) {
         List<Resource> taken = new ArrayList<>();
         for (Resource resource : resources) {
@@ -85,7 +89,6 @@ public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
         return taken;
     }
 
-
     public void putResources(final List<Resource> resources) {
         for (Resource resource : resources) {
             pool.merge(resource, 1, Integer::sum);
@@ -93,16 +96,27 @@ public final class ResourcePool implements InterfaceResourcePoolResourceMarket {
     }
 
 
+    /**
+     * @return Resource and storage state string in json format
+     */
+    @Override
     public String getStateString() {
-        return "coal: " + pool.get(Resource.COAL)
-                + "\noil: " + pool.get(Resource.OIL)
-                + "\ngarbage: " + pool.get(Resource.GARBAGE)
-                + "\nuranium: " + pool.get(Resource.URANIUM)
-                + "\nstorageCoal: " + storageSpace.get(Resource.COAL)
-                + "\nstorageOil: " + storageSpace.get(Resource.OIL)
-                + "\nstorageGarbage: " + storageSpace.get(Resource.GARBAGE)
-                + "\nstorageUranium: " + storageSpace.get(Resource.URANIUM);
+        return new JSONObject()
+                .put("coal", pool.get(Resource.COAL))
+                .put("oil", pool.get(Resource.OIL))
+                .put("garbage", pool.get(Resource.GARBAGE))
+                .put("uranium", pool.get(Resource.URANIUM))
+                .put("storageCoal",
+                        storageSpace.get(Resource.COAL))
+                .put("storageOil",
+                        storageSpace.get(Resource.OIL))
+                .put("storageGarbage",
+                        storageSpace.get(Resource.GARBAGE))
+                .put("storageUranium",
+                        storageSpace.get(Resource.URANIUM))
+                .toString();
     }
+
 
     @Override
     public String toString() {

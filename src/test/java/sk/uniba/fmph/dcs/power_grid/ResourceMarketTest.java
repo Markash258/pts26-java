@@ -8,12 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import sk.uniba.fmph.dcs.power_grid.Resource;
-import sk.uniba.fmph.dcs.power_grid.InterfaceResourcePoolResourceMarket;
-
 import static org.junit.Assert.*;
 
-final class ResourcePoolFake implements InterfaceResourcePoolResourceMarket {
+final class ResourcePoolFake implements ResourcePoolAccess {
     List<Resource> pool = new ArrayList<>();
     Resource storageResource = Resource.URANIUM;
     int storageCount = 1000;
