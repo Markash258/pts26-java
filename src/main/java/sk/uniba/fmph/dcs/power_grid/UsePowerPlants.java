@@ -3,7 +3,7 @@ package sk.uniba.fmph.dcs.power_grid;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UsePowerPlants implements UsePowerPlantsAccess {
+public final class UsePowerPlants implements UsePowerPlantsAccess {
 
     public UsePowerPlants() {
     }
