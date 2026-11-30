@@ -13,6 +13,11 @@ public class PlayerPowerPlants implements PlayerPowerPlantsAccess{
     }
 
     public PlayerPowerPlants(List<PowerPlant> l){
+        for(PowerPlant p : l){
+            if(l.contains(p)){
+                throw new IllegalArgumentException("can not own powerplant twice");
+            }
+        }
         powerPlants = new ArrayList<>(l);
     }
 
