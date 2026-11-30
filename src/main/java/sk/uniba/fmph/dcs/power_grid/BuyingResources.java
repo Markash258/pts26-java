@@ -25,7 +25,7 @@ public final class BuyingResources implements ResourceBuyingPhase {
     }
 
     @Override
-    public void startPhase(final List<PlayerColor> playerOrder) {
+    public synchronized void startPhase(final List<PlayerColor> playerOrder) {
         List<PlayerColor> order = List.copyOf(playerOrder);
         if (order.isEmpty() || order.size() != playerBoards.size()
                 || !new HashSet<>(order).equals(playerBoards.keySet())) {
@@ -38,7 +38,7 @@ public final class BuyingResources implements ResourceBuyingPhase {
     }
 
     @Override
-    public Result<PhaseStatus> buyResources(final PlayerColor player,
+    public synchronized Result<PhaseStatus> buyResources(final PlayerColor player,
             final List<Resource> requestedResources) {
         PlayerColor currentPlayer = remainingPlayers.peekFirst();
         if (currentPlayer == null) {
@@ -61,7 +61,7 @@ public final class BuyingResources implements ResourceBuyingPhase {
     }
 
     @Override
-    public String getState() {
+    public synchronized String getState() {
         PlayerColor currentPlayer = remainingPlayers.peekFirst();
         return new JSONObject()
                 .put("phase", GamePhase.BUY_RESOURCES.name())
