@@ -13,7 +13,7 @@ public class SerializedGameStateTest {
 
     @Test
     public void notNullGameStateTest() {
-        assertThrows(AssertionError.class, () -> new SerializedGameState(null));
+        assertThrows(NullPointerException.class, () -> new SerializedGameState(null));
     }
 
     @Test
