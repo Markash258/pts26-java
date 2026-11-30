@@ -8,12 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import sk.uniba.fmph.dcs.power_grid.Resource;
-import sk.uniba.fmph.dcs.power_grid.InterfaceResourcePoolResourceMarket;
-
 import static org.junit.Assert.*;
 
-final class ResourcePoolFake implements InterfaceResourcePoolResourceMarket {
+final class ResourcePoolFake implements ResourcePoolAccess {
     List<Resource> pool = new ArrayList<>();
     Resource storageResource = Resource.URANIUM;
     int storageCount = 1000;
@@ -56,6 +53,10 @@ final class ResourcePoolFake implements InterfaceResourcePoolResourceMarket {
     public String getStateString() {
         return JSONObject.quote("FakePool");
     }
+
+    @Override
+    public void setResourceResupplyAllowed(Resource resource, boolean allowed) {
+    }
 }
 
 public class ResourceMarketTest {
@@ -95,6 +96,7 @@ public class ResourceMarketTest {
         assertEquals(expectedOil, state.getInt("oil"));
         assertEquals(expectedGarbage, state.getInt("garbage"));
         assertEquals(expectedUranium, state.getInt("uranium"));
+        assertEquals("FakePool", state.getString("pool"));
     }
 
     @Test
