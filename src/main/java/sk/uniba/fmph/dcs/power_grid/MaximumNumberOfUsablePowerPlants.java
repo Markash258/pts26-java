@@ -8,7 +8,7 @@ public class MaximumNumberOfUsablePowerPlants {
     public MaximumNumberOfUsablePowerPlants() {
     }
 
-    public int numberOfSuppliableTowns(final List<Resource> resources, final List<PowerPlant> powerplants) {
+    public final int numberOfSuppliableTowns(final List<Resource> resources, final List<PowerPlant> powerplants) {
         if (resources == null || powerplants == null) {
             throw new NullPointerException();
         }
