@@ -1,11 +1,12 @@
 package sk.uniba.fmph.dcs.power_grid;
 
+import java.util.Objects;
+
 public final class SerializedGameState {
     private final String state;
 
     public SerializedGameState(final String state) {
-        assert state != null;
-        this.state = state;
+        this.state = Objects.requireNonNull(state, "state must not be null");
     }
 
     public String getState() {
