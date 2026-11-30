@@ -11,4 +11,6 @@ public interface ResourcePoolAccess {
     List<Resource> takeResources(List<Resource> resources);
 
     String getStateString();
+
+    void setResourceResupplyAllowed(Resource resource, boolean allowed); //especially for map GERMANY with uranium
 }

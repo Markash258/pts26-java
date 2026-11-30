@@ -78,5 +78,9 @@ public class ResourcePoolTest {
         assertEquals(0, state.getInt("storageOil"));
         assertEquals(0, state.getInt("storageGarbage"));
         assertEquals(4, state.getInt("storageUranium"));
+        assertTrue(state.getBoolean("allowedCoal"));
+        assertTrue(state.getBoolean("allowedOil"));
+        assertTrue(state.getBoolean("allowedGarbage"));
+        assertTrue(state.getBoolean("allowedUranium"));
     }
 }

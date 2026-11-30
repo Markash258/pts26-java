@@ -14,6 +14,7 @@ public final class ResourcePool implements ResourcePoolAccess {
 
     private final Map<Resource, Integer> pool = new EnumMap<>(Resource.class);
     private final Map<Resource, Integer> storageSpace = new EnumMap<>(Resource.class);
+    private final Map<Resource, Boolean> resupplyAllowed = new EnumMap<>(Resource.class);
 
     /**
      * Creates a resource pool.
@@ -26,6 +27,7 @@ public final class ResourcePool implements ResourcePoolAccess {
         for (Resource resource : Resource.values()) {
             pool.put(resource, initialPool.getOrDefault(resource, 0)); // if not specified give 0
             storageSpace.put(resource, initialStorageSpace.getOrDefault(resource, 0));
+            resupplyAllowed.put(resource, true);
             assert pool.get(resource) >= 0;
             assert storageSpace.get(resource) >= 0;
         }
@@ -80,6 +82,9 @@ public final class ResourcePool implements ResourcePoolAccess {
     public List<Resource> takeResources(final List<Resource> resources) {
         List<Resource> taken = new ArrayList<>();
         for (Resource resource : resources) {
+            if (!resupplyAllowed.get(resource)) {
+                continue;
+            }
             int available = pool.get(resource);
             if (available > 0) {
                 pool.put(resource, available - 1);
@@ -91,7 +96,9 @@ public final class ResourcePool implements ResourcePoolAccess {
 
     public void putResources(final List<Resource> resources) {
         for (Resource resource : resources) {
-            pool.merge(resource, 1, Integer::sum);
+            if (resupplyAllowed.get(resource)) {
+                pool.merge(resource, 1, Integer::sum);
+            }
         }
     }
 
@@ -114,7 +121,21 @@ public final class ResourcePool implements ResourcePoolAccess {
                         storageSpace.get(Resource.GARBAGE))
                 .put("storageUranium",
                         storageSpace.get(Resource.URANIUM))
+                .put("allowedCoal",
+                        resupplyAllowed.get(Resource.COAL))
+                .put("allowedOil",
+                        resupplyAllowed.get(Resource.OIL))
+                .put("allowedGarbage",
+                        resupplyAllowed.get(Resource.GARBAGE))
+                .put("allowedUranium",
+                        resupplyAllowed.get(Resource.URANIUM))
+
                 .toString();
+    }
+
+    @Override
+    public void setResourceResupplyAllowed(final Resource resource, final boolean allowed) {
+        resupplyAllowed.put(resource, allowed);
     }
 
 

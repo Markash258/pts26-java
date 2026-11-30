@@ -53,6 +53,10 @@ final class ResourcePoolFake implements ResourcePoolAccess {
     public String getStateString() {
         return JSONObject.quote("FakePool");
     }
+
+    @Override
+    public void setResourceResupplyAllowed(Resource resource, boolean allowed) {
+    }
 }
 
 public class ResourceMarketTest {
