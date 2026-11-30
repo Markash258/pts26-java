@@ -55,10 +55,18 @@ public class ResourcePoolTest {
     }
 
     @Test
+    public void constructorRejectsNegativeResourceCounts() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new ResourcePool(Map.of(Resource.COAL, -1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ResourcePool(Map.of(), Map.of(Resource.URANIUM, -1)));
+    }
+
+    @Test
     public void getFromStorageSpaceFailsWhenUnavailable() {
         final ResourcePool pool = new ResourcePool(Map.of(), Map.of(Resource.URANIUM, 1));
 
-        assertThrows(AssertionError.class,
+        assertThrows(IllegalStateException.class,
                 () -> pool.getFromStorageSpace(List.of(Resource.URANIUM, Resource.URANIUM)));
     }
 
@@ -82,5 +90,26 @@ public class ResourcePoolTest {
         assertTrue(state.getBoolean("allowedOil"));
         assertTrue(state.getBoolean("allowedGarbage"));
         assertTrue(state.getBoolean("allowedUranium"));
+    }
+
+    @Test
+    public void disablingResupplyBlocksOnlyDisabledResource() {
+        final ResourcePool pool = new ResourcePool(Map.of(
+                Resource.COAL, 1,
+                Resource.URANIUM, 2));
+
+        // Disable uranium resupply
+        pool.setResourceResupplyAllowed(Resource.URANIUM, false);
+
+        final List<Resource> taken = pool.takeResources(List.of(Resource.COAL, Resource.URANIUM));
+        assertEquals(List.of(Resource.COAL), taken);
+
+        pool.putResources(List.of(Resource.COAL, Resource.URANIUM, Resource.URANIUM));
+
+        final JSONObject state = new JSONObject(pool.getStateString());
+        assertEquals(1, state.getInt("coal"));
+        assertEquals(2, state.getInt("uranium"));
+        assertTrue(state.getBoolean("allowedCoal"));
+        assertFalse(state.getBoolean("allowedUranium"));
     }
 }

@@ -25,11 +25,14 @@ public final class ResourcePool implements ResourcePoolAccess {
     public ResourcePool(final Map<Resource, Integer> initialPool,
             final Map<Resource, Integer> initialStorageSpace) {
         for (Resource resource : Resource.values()) {
-            pool.put(resource, initialPool.getOrDefault(resource, 0)); // if not specified give 0
-            storageSpace.put(resource, initialStorageSpace.getOrDefault(resource, 0));
+            int poolCount = initialPool.getOrDefault(resource, 0);
+            int storageCount = initialStorageSpace.getOrDefault(resource, 0);
+            if (poolCount < 0 || storageCount < 0) {
+                throw new IllegalArgumentException("Resource counts cannot be negative: " + resource);
+            }
+            pool.put(resource, poolCount); // if not specified give 0
+            storageSpace.put(resource, storageCount);
             resupplyAllowed.put(resource, true);
-            assert pool.get(resource) >= 0;
-            assert storageSpace.get(resource) >= 0;
         }
     }
 
@@ -65,7 +68,9 @@ public final class ResourcePool implements ResourcePoolAccess {
 
     @Override
     public void getFromStorageSpace(final List<Resource> resources) {
-        assert canTakeResourcesFromStorageSpace(resources);
+        if (!canTakeResourcesFromStorageSpace(resources)) {
+            throw new IllegalStateException("Requested resources are not available in storage space.");
+        }
         for (Resource resource : resources) {
             storageSpace.merge(resource, -1, Integer::sum);
         }
