@@ -1,35 +1,42 @@
 package sk.uniba.fmph.dcs.power_grid;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-public class PlayerPowerPlants implements PlayerPowerPlantsAccess{
+public final class PlayerPowerPlants implements PlayerPowerPlantsAccess {
     private final List<PowerPlant> powerPlants;
     private final StoreResources storeResources = new StoreResources();
     private final UsePowerPlantsAccess usePlants = new UsePowerPlants();
     private final MaximumNumberOfUsablePowerPlants maxUsable = new MaximumNumberOfUsablePowerPlants();
 
-    public PlayerPowerPlants(){
+    public PlayerPowerPlants() {
         powerPlants = new ArrayList<>();
     }
 
-    public PlayerPowerPlants(List<PowerPlant> l){
-        for(PowerPlant p : l){
-            if(l.contains(p)){
-                throw new IllegalArgumentException("can not own powerplant twice");
+    public PlayerPowerPlants(final List<PowerPlant> l) {
+        powerPlants = new ArrayList<>();
+        for (PowerPlant p : l) {
+            if (p == null) {
+                throw new NullPointerException();
             }
+            for (PowerPlant owned : powerPlants) {
+                if (owned.getNumber().equals(p.getNumber())) {
+                    throw new IllegalArgumentException("can not own powerplant twice");
+                }
+            }
+            powerPlants.add(p);
         }
-        powerPlants = new ArrayList<>(l);
     }
-
 
     @Override
     public Optional<PowerPlantNumber> bestPowerPlant() {
-        if (powerPlants.isEmpty()){
+        if (powerPlants.isEmpty()) {
             return Optional.empty();
         }
         PowerPlant best = powerPlants.getFirst();
-        for(PowerPlant p : powerPlants){
-            if(p.getNumber().getNumber() > best.getNumber().getNumber()){
+        for (PowerPlant p : powerPlants) {
+            if (p.getNumber().getNumber() > best.getNumber().getNumber()) {
                 best = p;
             }
         }
@@ -42,84 +49,76 @@ public class PlayerPowerPlants implements PlayerPowerPlantsAccess{
     }
 
     @Override
-    public boolean receivePowerPlant(PowerPlant plant) {
-        if(plant == null){
+    public boolean receivePowerPlant(final PowerPlant plant) {
+        if (plant == null) {
             throw new NullPointerException();
         }
-        for(PowerPlant p : powerPlants) {
+        for (PowerPlant p : powerPlants) {
             if (p.getNumber().equals(plant.getNumber())) {
                 throw new IllegalArgumentException("Already owned this plant");
             }
         }
         powerPlants.add(plant);
-        if(powerPlants.size() > 3) {
-            return false;
-        }
-        else{
-            return true;
-        }
+        return powerPlants.size() <= 3;
     }
 
-    public Optional<RequestError> removePowerPlant(PowerPlantNumber ppn, List<Resource> newResource){
-        if(ppn == null || newResource == null){
+    public Optional<RequestError> removePowerPlant(final PowerPlantNumber ppn, final List<Resource> newResource) {
+        if (ppn == null || newResource == null) {
             throw new NullPointerException();
         }
         PowerPlant remove = null;
-        for(PowerPlant p : powerPlants){
-            if(p.getNumber().equals(ppn)){
+        for (PowerPlant p : powerPlants) {
+            if (p.getNumber().equals(ppn)) {
                 remove = p;
             }
         }
-        if(remove == null){
+        if (remove == null) {
             return Optional.of(new RequestError("Can not remove not owned PowerPlant"));
         }
         List<PowerPlant> remaining = new ArrayList<>(powerPlants);
         remaining.remove(remove);
-        if(storeResources.canStoreResources(newResource, remaining)){
+        if (storeResources.canStoreResources(newResource, remaining)) {
             powerPlants.remove(remove);
             return Optional.empty();
-        }
-        else{
-            return Optional.of(new RequestError("Can not remove without loosing resources"));
+        } else {
+            return Optional.of(new RequestError("Can not remove without losing resources"));
         }
     }
 
-    public boolean canStoreResources(List<Resource> resources){
-        if(resources == null){
+    public boolean canStoreResources(final List<Resource> resources) {
+        if (resources == null) {
             throw new NullPointerException();
         }
         return storeResources.canStoreResources(resources, List.copyOf(powerPlants));
     }
 
-    public int numberOfConnectableCities(List<Resource> resources){
-        if(resources == null){
+    public int numberOfConnectableCities(final List<Resource> resources) {
+        if (resources == null) {
             throw new NullPointerException();
         }
-        return maxUsable.numberOfSuppliableTowns(resources, powerPlants);
+        return maxUsable.numberOfSuppliableTowns(resources, List.copyOf(powerPlants));
     }
 
-    public Result<Integer> usePowerPlant(List<PowerPlantNumber> ppns, List<Resource> resourcesToBurn){
-        if(ppns == null || resourcesToBurn == null){
+    public Result<Integer> usePowerPlant(final List<PowerPlantNumber> ppns, final List<Resource> resourcesToBurn) {
+        if (ppns == null || resourcesToBurn == null) {
             throw new NullPointerException();
         }
         List<PowerPlantNumber> notChosen = new ArrayList<>();
-        for(PowerPlant p : powerPlants){
+        for (PowerPlant p : powerPlants) {
             notChosen.add(p.getNumber());
         }
-        for(PowerPlantNumber ppn : ppns){
+        for (PowerPlantNumber ppn : ppns) {
             if (!notChosen.remove(ppn)) {
                 return Result.failure(new RequestError("PowerPlant " + ppn + " is not owned or was chosen multiple times"));
             }
         }
         List<PowerPlant> use = new ArrayList<>();
-        for(PowerPlant p : powerPlants){
-            if(ppns.contains(p.getNumber())){
+        for (PowerPlant p : powerPlants) {
+            if (ppns.contains(p.getNumber())) {
                 use.add(p);
             }
         }
 
         return usePlants.numberOfSuppliableTowns(resourcesToBurn, use);
-
     }
-
 }
