@@ -30,6 +30,16 @@ public interface BureaucracyPhase {
             List<Resource> resourcesToBurn);
 
     /**
+     * Updates the power plant market after the final player finishes.
+     */
+    void updatePowerPlantMarket();
+
+    /**
+     * Refills the resource market after the controller has checked for step transitions.
+     */
+    void refillResourceMarket();
+
+    /**
      * Serializes the phase, current player, and remaining players in turn order.
      *
      * @return a JSON snapshot of the bureaucracy phase state

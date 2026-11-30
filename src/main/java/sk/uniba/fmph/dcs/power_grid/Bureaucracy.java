@@ -72,11 +72,19 @@ public final class Bureaucracy implements BureaucracyPhase {
 
         remainingPlayers.removeFirst();
         if (remainingPlayers.isEmpty()) {
-            resourceMarket.refill();
-            powerPlantMarket.prepareNextTurn();
             return Result.success(PhaseStatus.PHASE_ENDS);
         }
         return Result.success(PhaseStatus.PHASE_CONTINUES);
+    }
+
+    @Override
+    public synchronized void updatePowerPlantMarket() {
+        powerPlantMarket.prepareNextTurn();
+    }
+
+    @Override
+    public synchronized void refillResourceMarket() {
+        resourceMarket.refill();
     }
 
     @Override

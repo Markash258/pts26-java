@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
 public class BureaucracyTest {
 
     @Test
-    public void runsTurnsInPlayerOrderAndUpdatesMarketsWhenPhaseEnds() {
+    public void runsTurnsInPlayerOrderAndDefersMarketUpdates() {
         final FakePlayerBoard red = new FakePlayerBoard();
         final FakePlayerBoard blue = new FakePlayerBoard();
         final ResourcePool pool = new ResourcePool(Map.of(Resource.COAL, 5, Resource.OIL, 5));
@@ -45,7 +45,14 @@ public class BureaucracyTest {
         assertEquals(1, blue.usePowerPlantsCalls);
         assertEquals(List.of(), blue.lastPlants);
         assertEquals(List.of(), blue.lastResources);
+        assertEquals(0, plantMarket.prepareNextTurnCalls);
+        assertEquals(5, new JSONObject(pool.getStateString()).getInt("coal"));
+
+        bureaucracy.updatePowerPlantMarket();
         assertEquals(1, plantMarket.prepareNextTurnCalls);
+        assertEquals(5, new JSONObject(pool.getStateString()).getInt("coal"));
+
+        bureaucracy.refillResourceMarket();
         assertEquals(3, new JSONObject(pool.getStateString()).getInt("coal"));
         assertEquals(4, new JSONObject(pool.getStateString()).getInt("oil"));
     }
@@ -72,7 +79,7 @@ public class BureaucracyTest {
         final Result<PhaseStatus> retried = bureaucracy.usePowerPlants(PlayerColor.RED, List.of(), List.of());
         assertTrue(retried.isSuccess());
         assertEquals(PhaseStatus.PHASE_ENDS, retried.getValue());
-        assertEquals(1, plantMarket.prepareNextTurnCalls);
+        assertEquals(0, plantMarket.prepareNextTurnCalls);
     }
 
     @Test
