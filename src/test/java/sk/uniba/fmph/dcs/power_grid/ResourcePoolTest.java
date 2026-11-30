@@ -108,7 +108,7 @@ public class ResourcePoolTest {
 
         final JSONObject state = new JSONObject(pool.getStateString());
         assertEquals(1, state.getInt("coal"));
-        assertEquals(2, state.getInt("uranium"));
+        assertEquals(4, state.getInt("uranium"));
         assertTrue(state.getBoolean("allowedCoal"));
         assertFalse(state.getBoolean("allowedUranium"));
     }

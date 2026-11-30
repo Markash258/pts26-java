@@ -86,7 +86,7 @@ public final class ResourcePool implements ResourcePoolAccess {
     @Override
     public List<Resource> takeResources(final List<Resource> resources) {
         List<Resource> taken = new ArrayList<>();
-        for (Resource resource : resources) {
+        for (Resource resource : List.copyOf(resources)) {
             if (!resupplyAllowed.get(resource)) {
                 continue;
             }
@@ -100,10 +100,8 @@ public final class ResourcePool implements ResourcePoolAccess {
     }
 
     public void putResources(final List<Resource> resources) {
-        for (Resource resource : resources) {
-            if (resupplyAllowed.get(resource)) {
-                pool.merge(resource, 1, Integer::sum);
-            }
+        for (Resource resource : List.copyOf(resources)) {
+            pool.merge(resource, 1, Integer::sum);
         }
     }
 

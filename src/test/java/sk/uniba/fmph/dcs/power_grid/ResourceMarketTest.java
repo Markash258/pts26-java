@@ -96,6 +96,7 @@ public class ResourceMarketTest {
         assertEquals(expectedOil, state.getInt("oil"));
         assertEquals(expectedGarbage, state.getInt("garbage"));
         assertEquals(expectedUranium, state.getInt("uranium"));
+        assertEquals("FakePool", state.getString("pool"));
     }
 
     @Test
