@@ -117,6 +117,7 @@ public final class GameController implements GameControllerAccess {
             case BUY_HOUSES -> state.put("phaseState", new JSONObject(buildingHouses.getState()));
             case BUREAUCRACY -> state.put("phaseState", new JSONObject(bureaucracy.getState()));
             case GAME_END -> state.put("gameResult", gameResult.stream().map(PlayerColor::name).toList());
+            default -> throw new IllegalStateException("Unsupported game phase: " + phase);
         }
         return state.toString();
     }
@@ -130,13 +131,15 @@ public final class GameController implements GameControllerAccess {
         if (result.isFailure()) {
             return Optional.of(result.getError());
         }
-        switch (result.getValue()) {
+        PhaseStatus status = result.getValue();
+        switch (status) {
             case PHASE_CONTINUES -> { }
             case PHASE_ENDS -> advancePhase();
             case GAME_ENDS -> {
                 gameResult = List.copyOf(playerOrderAccess.gameResult());
                 phase = GamePhase.GAME_END;
             }
+            default -> throw new IllegalStateException("Unsupported phase status: " + status);
         }
         return Optional.empty();
     }
@@ -162,6 +165,7 @@ public final class GameController implements GameControllerAccess {
             }
             case BUREAUCRACY -> finishRound();
             case GAME_END -> throw new IllegalStateException("The game has already ended.");
+            default -> throw new IllegalStateException("Cannot advance from phase: " + phase);
         }
     }
 
