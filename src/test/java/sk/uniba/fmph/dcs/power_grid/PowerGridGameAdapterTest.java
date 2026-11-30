@@ -21,7 +21,7 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void convertsAndDelegatesAuctionCalls() {
-        final RecordingGameController controller = new RecordingGameController("{\"phase\":\"AUCTION\"}");
+        final FakeGameController controller = new FakeGameController("{\"phase\":\"AUCTION\"}");
         final PowerGridGameAdapter adapter = new PowerGridGameAdapter(controller, PLAYERS);
 
         final Result<SerializedGameState> selectResult = adapter.selectPowerPlantToBid(0, 7, 10);
@@ -48,7 +48,7 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void convertsResourcesPlantsAndTownsForRemainingCalls() {
-        final RecordingGameController controller = new RecordingGameController("{\"ok\":true}");
+        final FakeGameController controller = new FakeGameController("{\"ok\":true}");
         final PowerGridGameAdapter adapter = new PowerGridGameAdapter(
                 controller, Map.of(10, PlayerColor.PURPLE));
 
@@ -74,7 +74,7 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void allowsEmptyResourcesAndEmptyTownList() {
-        final RecordingGameController controller = new RecordingGameController("{\"pass\":true}");
+        final FakeGameController controller = new FakeGameController("{\"pass\":true}");
         final PowerGridGameAdapter adapter = new PowerGridGameAdapter(controller, PLAYERS);
 
         assertTrue(adapter.buyResources(0, "").isSuccess());
@@ -86,7 +86,7 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void forwardsControllerErrorWithoutReadingState() {
-        final RecordingGameController controller = new RecordingGameController("{\"unused\":true}");
+        final FakeGameController controller = new FakeGameController("{\"unused\":true}");
         final RequestError expectedError = new RequestError("Not your turn.");
         controller.nextError = Optional.of(expectedError);
         final PowerGridGameAdapter adapter = new PowerGridGameAdapter(controller, PLAYERS);
@@ -100,7 +100,7 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void rejectsInvalidExternalInputsBeforeCallingController() {
-        final RecordingGameController controller = new RecordingGameController("{}");
+        final FakeGameController controller = new FakeGameController("{}");
         final PowerGridGameAdapter adapter = new PowerGridGameAdapter(controller, PLAYERS);
 
         assertTrue(adapter.doNotWantPowerPlant(99).isFailure());
@@ -118,108 +118,8 @@ public class PowerGridGameAdapterTest {
 
     @Test
     public void constructorRejectsDuplicateColors() {
-        final RecordingGameController controller = new RecordingGameController("{}");
+        final FakeGameController controller = new FakeGameController("{}");
         assertThrows(IllegalArgumentException.class, () -> new PowerGridGameAdapter(
                 controller, Map.of(0, PlayerColor.RED, 1, PlayerColor.RED)));
-    }
-
-    private static final class RecordingGameController implements GameControllerAccess {
-        private final String state;
-        private Optional<RequestError> nextError = Optional.empty();
-        private boolean stateRead;
-        private int callCount;
-        private String lastMethod;
-        private PlayerColor lastPlayer;
-        private PowerPlantNumber lastPlantNumber;
-        private List<PowerPlantNumber> lastPlantNumbers;
-        private List<Resource> lastResources;
-        private List<String> lastTownNames;
-        private int lastAmount;
-
-        private RecordingGameController(final String state) {
-            this.state = state;
-        }
-
-        @Override
-        public Optional<RequestError> selectPowerPlantToBid(final PlayerColor player,
-                final PowerPlantNumber powerPlantNumber, final int firstBid) {
-            callCount++;
-            lastMethod = "selectPowerPlantToBid";
-            lastPlayer = player;
-            lastPlantNumber = powerPlantNumber;
-            lastAmount = firstBid;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> doNotWantPowerPlant(final PlayerColor player) {
-            callCount++;
-            lastMethod = "doNotWantPowerPlant";
-            lastPlayer = player;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> bidForCurrentPowerPlant(final PlayerColor player, final int bid) {
-            callCount++;
-            lastMethod = "bidForCurrentPowerPlant";
-            lastPlayer = player;
-            lastAmount = bid;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> doNotBidForCurrentPowerPlant(final PlayerColor player) {
-            callCount++;
-            lastMethod = "doNotBidForCurrentPowerPlant";
-            lastPlayer = player;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> removePowerPlant(final PlayerColor player,
-                final PowerPlantNumber powerPlantNumber, final List<Resource> removedResources) {
-            callCount++;
-            lastMethod = "removePowerPlant";
-            lastPlayer = player;
-            lastPlantNumber = powerPlantNumber;
-            lastResources = removedResources;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> buyResources(final PlayerColor player, final List<Resource> resources) {
-            callCount++;
-            lastMethod = "buyResources";
-            lastPlayer = player;
-            lastResources = resources;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> buyHouses(final PlayerColor player, final List<String> townNames) {
-            callCount++;
-            lastMethod = "buyHouses";
-            lastPlayer = player;
-            lastTownNames = townNames;
-            return nextError;
-        }
-
-        @Override
-        public Optional<RequestError> usePowerPlants(final PlayerColor player,
-                final List<PowerPlantNumber> powerPlantNumbers, final List<Resource> resourcesToBurn) {
-            callCount++;
-            lastMethod = "usePowerPlants";
-            lastPlayer = player;
-            lastPlantNumbers = powerPlantNumbers;
-            lastResources = resourcesToBurn;
-            return nextError;
-        }
-
-        @Override
-        public String getState() {
-            stateRead = true;
-            return state;
-        }
     }
 }
