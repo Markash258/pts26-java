@@ -1,6 +1,6 @@
 package sk.uniba.fmph.dcs.power_grid;
 
-public final class PlayerMoney {
+public final class PlayerMoney implements PlayerMoneyAccess {
     private static final int[] PAYOUT = {10, 22, 33, 44, 54, 64, 73, 82, 90, 98, 105,
             112, 118, 124, 129, 134, 138, 142, 145, 148, 150};
     private final PlayerColor color;
@@ -19,10 +19,12 @@ public final class PlayerMoney {
         this.currentMoney = startingCash;
     }
 
+    @Override
     public boolean hasEnoughMoney(final int amount) {
         return amount >= 0 && currentMoney >= amount;
     }
 
+    @Override
     public void receiveMoney(final int numberOfTowns) {
         if (numberOfTowns < 0) {
             throw new IllegalArgumentException("numberOfTowns must not be negative");
@@ -31,10 +33,12 @@ public final class PlayerMoney {
         currentMoney += PAYOUT[index];
     }
 
+    @Override
     public int getCurrentMoney() {
         return currentMoney;
     }
 
+    @Override
     public void spendMoney(final int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("amount must not be negative");
@@ -45,6 +49,7 @@ public final class PlayerMoney {
         currentMoney -= amount;
     }
 
+    @Override
     public PlayerColor getColor() {
         return color;
     }
