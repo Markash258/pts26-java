@@ -16,7 +16,7 @@ public final class PowerGridGameAdapter implements PowerGridRulesGameInterface {
     private final Map<Integer, PlayerColor> playerIds;
 
     /**
-     * Maps playerIds to internal colors
+     * Maps playerIds to internal colors.
      *
      * @param gameController the internal game controller
      * @param playerIds mapping from player IDs to player colors
