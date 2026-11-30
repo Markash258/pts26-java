@@ -113,6 +113,36 @@ public class PlayerResourcesTest {
     }
 
     @Test
+    public void rejectsDiscardingOilFromAnEcologicalPlant() {
+        PowerPlant eco = new PowerPlant(new PowerPlantNumber(13), List.of(), 0, 1);
+        plants.receivePowerPlant(eco);
+        plants.receivePowerPlant(OIL_PLANT);
+        List<Resource> fuel = List.of(OIL);
+        assertTrue(inventory.buyResources(fuel, 8).isSuccess());
+        String poolBefore = pool.getStateString();
+
+        assertTrue(inventory.removePowerPlant(eco.getNumber(), fuel).isPresent());
+        assertEquals(List.of(eco, OIL_PLANT), plants.getPowerPlants());
+        assertEquals(fuel, inventory.getResources());
+        assertEquals(poolBefore, pool.getStateString());
+    }
+
+    @Test
+    public void rejectsDiscardingMoreCoalThanTheScrappedPlantCanStore() {
+        PowerPlant smallCoalPlant = new PowerPlant(new PowerPlantNumber(10), List.of(COAL), 1, 2);
+        plants.receivePowerPlant(smallCoalPlant);
+        plants.receivePowerPlant(HYBRID);
+        List<Resource> fuel = List.of(COAL, COAL, COAL);
+        assertTrue(inventory.buyResources(fuel, 24).isSuccess());
+        String poolBefore = pool.getStateString();
+
+        assertTrue(inventory.removePowerPlant(smallCoalPlant.getNumber(), fuel).isPresent());
+        assertEquals(List.of(smallCoalPlant, HYBRID), plants.getPowerPlants());
+        assertEquals(fuel, inventory.getResources());
+        assertEquals(poolBefore, pool.getStateString());
+    }
+
+    @Test
     public void rejectsNullEntriesBeforeMovingFuelOrRemovingAPlant() {
         plants.receivePowerPlant(COAL_PLANT);
         assertTrue(inventory.buyResources(List.of(COAL), 8).isSuccess());

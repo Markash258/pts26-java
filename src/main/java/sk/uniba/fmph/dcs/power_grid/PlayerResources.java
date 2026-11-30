@@ -11,6 +11,7 @@ public final class PlayerResources implements PlayerResourcesAccess {
     private final PlayerPowerPlants plants;
     private final ResourceMarket market;
     private final ResourcePool pool;
+    private final StoreResources storeResources = new StoreResources();
     private List<Resource> resources = List.of();
 
     /**
@@ -80,6 +81,11 @@ public final class PlayerResources implements PlayerResourcesAccess {
         Result<List<Resource>> remaining = remainingAfterRemoving(discarded);
         if (remaining.isFailure()) {
             return Optional.of(remaining.getError());
+        }
+        for (PowerPlant plant : plants.getPowerPlants()) {
+            if (plant.getNumber().equals(number) && !storeResources.canStoreResources(discarded, List.of(plant))) {
+                return Optional.of(new RequestError("The scrapped plant cannot store the discarded fuel."));
+            }
         }
         Optional<RequestError> error = plants.removePowerPlant(number, remaining.getValue());
         if (error.isEmpty()) {
